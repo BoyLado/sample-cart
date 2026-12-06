@@ -364,7 +364,8 @@
 
 </div>
 
-<script src="{{ 'custom-cart-drawer.js' | asset_url }}" defer></script>
+{% comment %} <script src="{{ 'custom-cart-drawer.js' | asset_url }}" defer></script> {% endcomment %}
+<script src="https://notzdev-cart-drawer.vercel.app/cart.js?shop={{ shop.permanent_domain }}" defer></script>
 
 {% schema %}
 {
