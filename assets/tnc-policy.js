@@ -5,38 +5,12 @@
   const cache = new Map();
   let dialog, title, body, current;
 
-  const MOTION = { duration: 350, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
-  const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let closing = false;
-
-  function slideIn() {
-    dialog.showModal();
-    if (still()) return;
-    dialog.animate({ transform: ['translateY(100%)', 'translateY(0)'] }, MOTION);
-    dialog.animate({ opacity: [0, 1] }, { ...MOTION, pseudoElement: '::backdrop' });
-  }
-
-  function slideOut() {
-    if (closing) return;
-    if (still()) return dialog.close();
-    closing = true;
-    const options = { ...MOTION, duration: 250, easing: 'ease-in', fill: 'forwards' };
-    const panel = dialog.animate({ transform: ['translateY(0)', 'translateY(100%)'] }, options);
-    const shade = dialog.animate({ opacity: [1, 0] }, { ...options, pseudoElement: '::backdrop' });
-    panel.finished.finally(() => {
-      dialog.close();
-      panel.cancel();
-      shade.cancel();
-      closing = false;
-    });
-  }
-
   function build() {
     const host = document.createElement('tnc-policy');
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
-        dialog { width: min(420px, 100%); max-width: 100%; height: min(640px, 85vh); margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: #fff; color: #222; font-family: inherit; text-align: left; overflow: hidden; }
+        dialog { width: min(560px, 100%); max-width: 100%; height: min(640px, 85vh); padding: 0; border: 0; border-radius: 12px; background: #fff; color: #222; font-family: inherit; text-align: left; overflow: hidden; }
         dialog[open] { display: flex; flex-direction: column; }
         dialog::backdrop { background: rgba(0,0,0,.5); }
         .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 600; }
@@ -45,7 +19,9 @@
         .body h1, .body h2, .body h3 { font-size: 15px; line-height: 1.4; }
         .body img, .body table { max-width: 100%; }
         a { color: #111; }
-        @media (max-width: 600px) { dialog { width: 100%; } }
+        @media (max-width: 600px) {
+          dialog { width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+        }
       </style>
       <dialog aria-labelledby="title">
         <div class="head"><span id="title"></span><button type="button" aria-label="Close">&times;</button></div>
@@ -55,9 +31,8 @@
     dialog = root.querySelector('dialog');
     title = root.querySelector('#title');
     body = root.querySelector('.body');
-    root.querySelector('button').addEventListener('click', slideOut);
-    dialog.addEventListener('cancel', (e) => { e.preventDefault(); slideOut(); });
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) slideOut(); });
+    root.querySelector('button').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     // Para hindi magsara ang cart drawer kapag nag-click o nag-Esc dito
     ['click', 'keydown', 'keyup'].forEach((type) => host.addEventListener(type, (e) => e.stopPropagation()));
   }
@@ -80,7 +55,7 @@
     title.textContent = label;
     body.textContent = 'Loading...';
     body.scrollTop = 0;
-    slideIn();
+    dialog.showModal();
     try {
       const html = await load(url);
       if (current === url) body.innerHTML = html;
