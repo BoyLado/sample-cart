@@ -21,17 +21,40 @@
     return `${t.weekday} ${t.month} ${t.day} ${t.year} ${t.hour}:${t.minute}:${t.second} ${offset} (${zone})`;
   }
 
+  const MOTION = { duration: 350, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+  const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let closing = false;
+
+  function slideIn() {
+    dialog.showModal();
+    if (still()) return;
+    dialog.animate({ transform: ['translateY(100%)', 'translateY(0)'] }, MOTION);
+    dialog.animate({ opacity: [0, 1] }, { ...MOTION, pseudoElement: '::backdrop' });
+  }
+
+  function slideOut() {
+    if (closing) return;
+    if (still()) return dialog.close();
+    closing = true;
+    const options = { ...MOTION, duration: 250, easing: 'ease-in', fill: 'forwards' };
+    const panel = dialog.animate({ transform: ['translateY(0)', 'translateY(100%)'] }, options);
+    const shade = dialog.animate({ opacity: [1, 0] }, { ...options, pseudoElement: '::backdrop' });
+    panel.finished.finally(() => {
+      dialog.close();
+      panel.cancel();
+      shade.cancel();
+      closing = false;
+    });
+  }
+
   function build() {
     const host = document.createElement('tnc-popup');
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
         dialog { width: min(420px, 100%); max-width: 100%; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: #fff; color: #222; font-family: inherit; text-align: left; }
-        dialog[open] { animation: slide-up .3s ease-out; }
         dialog::backdrop { background: rgba(0,0,0,.5); }
-        @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
         @media (max-width: 600px) { dialog { width: 100%; } }
-        @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
         .head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 600; }
         button { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #222; }
         .row { display: flex; gap: 14px; align-items: flex-start; margin: 16px; padding: 14px; background: #fafafa; border: 1px solid #eee; font-size: 14px; line-height: 1.5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -52,8 +75,9 @@
     document.body.append(host);
     dialog = root.querySelector('dialog');
     input = root.querySelector('input');
-    root.querySelector('button').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    root.querySelector('button').addEventListener('click', slideOut);
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); slideOut(); });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) slideOut(); });
     root.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
     input.addEventListener('change', () => {
       if (!input.checked) return;
@@ -78,7 +102,7 @@
     if (!dialog) build();
     input.checked = false;
     input.disabled = false;
-    dialog.showModal();
+    slideIn();
   });
 
   window.addEventListener('pageshow', () => dialog?.close());
