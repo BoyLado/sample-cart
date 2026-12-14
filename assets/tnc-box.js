@@ -36,7 +36,18 @@ if (!customElements.get('tnc-box')) {
       e.preventDefault();
       e.stopImmediatePropagation();
       box.wrap.classList.add('invalid');
-      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        box.wrap.animate(
+          { transform: ['translateX(0)', 'translateX(-6px)', 'translateX(6px)', 'translateX(-4px)', 'translateX(4px)', 'translateX(0)'] },
+          { duration: 400, delay: 250, easing: 'ease-in-out' }
+        );
+      }
+      box.wrap.querySelector('.card').animate(
+        { boxShadow: ['0 0 0 0 rgba(198,40,40,.6)', '0 0 0 8px rgba(198,40,40,0)'] },
+        { duration: 700, delay: 250, iterations: 2 }
+      );
       return;
     }
 
