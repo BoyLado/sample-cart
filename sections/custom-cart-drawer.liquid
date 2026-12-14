@@ -88,6 +88,14 @@
     /* Font Family */
     --ccd-font-family: {{ section.settings.font_family | default: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }};
   }
+
+  #ccd-root .ccd-footer .ccd-checkout-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
 </style>
 
 <div id="ccd-root">
@@ -343,13 +351,16 @@
           </div>
           <div class="ccd-checkout-right">
             <span class="ccd-checkout-amount" id="ccd-checkout-amount">$0.00</span>
-            <a href="{{ routes.cart_url }}/checkout" class="ccd-checkout-btn" id="ccd-checkout-btn">
-              <span class="ccd-checkout-btn__label">
-                {{ section.settings.checkout_button_text | default: "Check Out" }} (<span id="ccd-checkout-count">0</span>)
-              </span>
-            </a>
           </div>
         </div>
+
+        {% render 'tnc-box' %}
+
+        <a href="{{ routes.cart_url }}/checkout" class="ccd-checkout-btn" id="ccd-checkout-btn">
+          <span class="ccd-checkout-btn__label">
+            {{ section.settings.checkout_button_text | default: "Check Out" }} (<span id="ccd-checkout-count">0</span>)
+          </span>
+        </a>
 
         <!-- Savings row (hidden by default) -->
         <div class="ccd-summary__row ccd-summary__row--savings" id="ccd-savings-row" hidden>

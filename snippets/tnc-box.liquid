@@ -1,0 +1,29 @@
+<tnc-box>
+  <template>
+    <style>
+      :host { all: initial; display: block; width: 100%; margin: 12px 0; font-family: inherit; letter-spacing: inherit; }
+      * { box-sizing: border-box; }
+      .card { display: flex; align-items: flex-start; gap: 24px; padding: 12px; background: #fafafa; border: 1px solid #eee; text-align: left; }
+      input { width: 16px; height: 16px; margin: 3px 0 0; flex-shrink: 0; accent-color: #111; cursor: pointer; }
+      .text { font-size: 14px; line-height: 1.5; color: #444; }
+      .req { color: #b5562b; margin-right: 4px; }
+      a { color: #111; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+      .error { display: none; margin-top: 6px; font-size: 12px; color: #c62828; }
+      .invalid .card { border-color: #c62828; }
+      .invalid .error { display: block; }
+    </style>
+    <div class="wrap">
+      <div class="card">
+        <input type="checkbox" id="tnc-check" aria-labelledby="tnc-text">
+        <div class="text" id="tnc-text">
+          <span class="req">*</span>
+          <label for="tnc-check">I have read and agree to the</label>
+          <a href="{{ shop.shipping_policy.url }}" target="_blank">Shipping Policy</a> and
+          <a href="{{ shop.refund_policy.url }}" target="_blank">Return Policy</a>
+          <label for="tnc-check">before completing my purchase.</label>
+        </div>
+      </div>
+      <div class="error" role="alert">Please tick the box to continue to checkout.</div>
+    </div>
+  </template>
+</tnc-box>
