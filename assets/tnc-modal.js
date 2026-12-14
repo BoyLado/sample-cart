@@ -26,17 +26,18 @@
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
-        dialog { width: min(420px, 100%); max-width: 100%; padding: 0; border: 0; border-radius: 12px; background: #fff; color: #222; font-family: inherit; text-align: left; }
+        dialog { width: min(420px, 100%); max-width: 100%; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: #fff; color: #222; font-family: inherit; text-align: left; }
+        dialog[open] { animation: slide-up .3s ease-out; }
         dialog::backdrop { background: rgba(0,0,0,.5); }
+        @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @media (max-width: 600px) { dialog { width: 100%; } }
+        @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
         .head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 600; }
         button { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #222; }
         .row { display: flex; gap: 14px; align-items: flex-start; margin: 16px; padding: 14px; background: #fafafa; border: 1px solid #eee; font-size: 14px; line-height: 1.5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: #111; cursor: pointer; }
         a { color: #111; font-weight: 500; }
         .note { margin: 0 16px 16px; font-size: 12px; color: #777; }
-        @media (max-width: 600px) {
-          dialog { width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; }
-        }
       </style>
       <dialog aria-labelledby="title">
         <div class="head"><span id="title">Before you continue</span><button type="button" aria-label="Close">&times;</button></div>
