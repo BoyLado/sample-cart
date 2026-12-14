@@ -93,9 +93,11 @@
             </span>
             {%- render 'loading-spinner' -%}
           </button>
-          {%- if show_dynamic_checkout -%}
-            {{ form | payment_button }}
-          {%- endif -%}
+          {%- unless gift_card_recipient_feature_active -%}
+            <button type="button" class="tnc-buy-now button button--full-width button--primary">
+              Buy it now
+            </button>
+          {%- endunless -%}
         </div>
       {%- endform -%}
     </product-form>

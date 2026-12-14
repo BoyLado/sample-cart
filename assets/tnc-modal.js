@@ -1,0 +1,64 @@
+(() => {
+  if (window.tncModalReady) return;
+  window.tncModalReady = true;
+
+  const KEY = 'Agree to the Shipping and Return Policy on';
+  let dialog, input, targetUrl;
+
+  function build() {
+    const host = document.createElement('tnc-popup');
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <style>
+        dialog { width: min(420px, 100%); max-width: 100%; padding: 0; border: 0; border-radius: 12px; background: #fff; color: #222; font-family: inherit; text-align: left; }
+        dialog::backdrop { background: rgba(0,0,0,.5); }
+        .head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 600; }
+        button { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #222; }
+        .row { display: flex; gap: 14px; align-items: flex-start; margin: 16px; padding: 14px; background: #fafafa; border: 1px solid #eee; font-size: 14px; line-height: 1.5; }
+        input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: #111; cursor: pointer; }
+        a { color: #111; font-weight: 500; }
+        .note { margin: 0 16px 16px; font-size: 12px; color: #777; }
+        @media (max-width: 600px) {
+          dialog { width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+        }
+      </style>
+      <dialog aria-labelledby="title">
+        <div class="head"><span id="title">Before you continue</span><button type="button" aria-label="Close">&times;</button></div>
+        <div class="row">
+          <input type="checkbox" id="agree">
+          <div><label for="agree">I have read and agree to the</label>
+            <a href="/policies/shipping-policy" target="_blank">Shipping Policy</a> and
+            <a href="/policies/refund-policy" target="_blank">Return Policy</a>.</div>
+        </div>
+        <p class="note">Tick the box to go to checkout.</p>
+      </dialog>`;
+    document.body.append(host);
+    dialog = root.querySelector('dialog');
+    input = root.querySelector('input');
+    root.querySelector('button').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      input.disabled = true;
+      const params = new URLSearchParams({ [`attributes[${KEY}]`]: pacificStamp() });
+      window.location.href = `${targetUrl}?${params}`;
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tnc-buy-now');
+    if (!btn) return;
+    const form = btn.closest('form');
+    if (!form || form.querySelector('[name="add"]')?.disabled) return;
+    const data = new FormData(form);
+    const id = data.get('id');
+    if (!id) return;
+    targetUrl = `/cart/${id}:${data.get('quantity') || 1}`;
+    if (!dialog) build();
+    input.checked = false;
+    input.disabled = false;
+    dialog.showModal();
+  });
+
+  window.addEventListener('pageshow', () => dialog?.close());
+})();
