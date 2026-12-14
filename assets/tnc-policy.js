@@ -10,7 +10,7 @@
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
-        dialog { width: min(560px, 100%); max-width: 100%; height: min(640px, 85vh); padding: 0; border: 0; border-radius: 12px; background: #fff; color: #222; font-family: inherit; text-align: left; overflow: hidden; }
+        dialog { width: min(560px, calc(100% - 32px)); max-width: none; margin: auto; height: min(640px, 85vh); padding: 0; border: 0; border-radius: 12px; background: #fff; color: #222; font-family: inherit; text-align: left; overflow: hidden; }
         dialog[open] { display: flex; flex-direction: column; }
         dialog::backdrop { background: rgba(0,0,0,.5); }
         .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 600; }
@@ -19,9 +19,6 @@
         .body h1, .body h2, .body h3 { font-size: 15px; line-height: 1.4; }
         .body img, .body table { max-width: 100%; }
         a { color: #111; }
-        @media (max-width: 600px) {
-          dialog { width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; }
-        }
       </style>
       <dialog aria-labelledby="title">
         <div class="head"><span id="title"></span><button type="button" aria-label="Close">&times;</button></div>
