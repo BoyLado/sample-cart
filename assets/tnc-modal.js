@@ -21,7 +21,7 @@
     return `${t.weekday} ${t.month} ${t.day} ${t.year} ${t.hour}:${t.minute}:${t.second} ${offset} (${zone})`;
   }
 
-  const MOTION = { duration: 350, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+  const MOTION = { duration: 450, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' };
   const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let closing = false;
 
@@ -36,7 +36,7 @@
     if (closing) return;
     if (still()) return dialog.close();
     closing = true;
-    const options = { ...MOTION, duration: 250, easing: 'ease-in', fill: 'forwards' };
+    const options = { ...MOTION, duration: 350, fill: 'forwards' };
     const panel = dialog.animate({ transform: ['translateY(0)', 'translateY(100%)'] }, options);
     const shade = dialog.animate({ opacity: [1, 0] }, { ...options, pseudoElement: '::backdrop' });
     panel.finished.finally(() => {
@@ -52,7 +52,7 @@
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
-        dialog { width: min(420px, 100%); max-width: 100%; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: #fff; color: #222; font-family: inherit; text-align: left; }
+        dialog { width: min(420px, 100%); max-width: 100%; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: #fff; color: #222; font-family: inherit; text-align: left; will-change: transform; }
         dialog::backdrop { background: rgba(0,0,0,.5); }
         @media (max-width: 600px) { dialog { width: 100%; } }
         .head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 600; }
