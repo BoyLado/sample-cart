@@ -5,6 +5,22 @@
   const KEY = 'Agree to the Shipping and Return Policy on';
   let dialog, input, targetUrl;
 
+  function pacificStamp(date = new Date()) {
+    const parts = (options) => Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', ...options })
+        .formatToParts(date)
+        .map((p) => [p.type, p.value])
+    );
+    const t = parts({
+      weekday: 'short', month: 'short', day: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hourCycle: 'h23', timeZoneName: 'longOffset'
+    });
+    const offset = t.timeZoneName.replace(':', '');
+    const zone = parts({ timeZoneName: 'long' }).timeZoneName;
+    return `${t.weekday} ${t.month} ${t.day} ${t.year} ${t.hour}:${t.minute}:${t.second} ${offset} (${zone})`;
+  }
+
   function build() {
     const host = document.createElement('tnc-popup');
     const root = host.attachShadow({ mode: 'open' });
