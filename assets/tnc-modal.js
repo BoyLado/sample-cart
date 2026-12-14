@@ -57,7 +57,10 @@
     input.addEventListener('change', () => {
       if (!input.checked) return;
       input.disabled = true;
-      const params = new URLSearchParams({ [`attributes[${KEY}]`]: pacificStamp() });
+      const params = new URLSearchParams({
+        [`attributes[${KEY}]`]: pacificStamp(),
+        payment: 'shop_pay'
+      });
       window.location.href = `${targetUrl}?${params}`;
     });
   }
