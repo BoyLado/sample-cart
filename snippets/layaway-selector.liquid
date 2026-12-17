@@ -1,0 +1,268 @@
+{%- comment -%}
+  Layaway / Selling Plan Selector for Dawn (buy-buttons.liquid)
+  - Defaults to "Pay in full" (no selling_plan submitted) unless product.requires_selling_plan is true
+  - Shows & enables <select name="selling_plan"> only when "Layaway" is selected
+  - Updates available options dynamically when variant changes
+{%- endcomment -%}
+
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- assign has_selling_plans = false -%}
+{%- if product.selling_plan_groups.size > 0 -%}
+  {%- assign has_selling_plans = true -%}
+{%- endif -%}
+
+{%- if has_selling_plans -%}
+  <div
+    class="layaway-selector"
+    id="LayawaySelector-{{ section_id }}"
+    data-section-id="{{ section_id }}"
+    data-product-form-id="{{ product_form_id }}"
+    data-requires-selling-plan="{{ product.requires_selling_plan }}"
+  >
+    <div class="layaway-selector__label form__label">
+      Payment Option
+    </div>
+
+    {%- unless product.requires_selling_plan -%}
+      <div class="layaway-selector__radios" role="radiogroup" aria-label="Payment option">
+        <label class="layaway-selector__option">
+          <input
+            type="radio"
+            name="layaway_mode_{{ section_id }}"
+            value="full"
+            data-layaway-mode
+            checked
+          >
+          <span>Pay in full</span>
+        </label>
+
+        <label class="layaway-selector__option">
+          <input
+            type="radio"
+            name="layaway_mode_{{ section_id }}"
+            value="layaway"
+            data-layaway-mode
+          >
+          <span>Layaway</span>
+        </label>
+      </div>
+    {%- endunless -%}
+
+    <div
+      class="layaway-selector__plan-wrapper"
+      data-layaway-plan-wrapper
+      {% unless product.requires_selling_plan %}hidden{% endunless %}
+    >
+      <label class="layaway-selector__plan-label form__label" for="SellingPlanSelect-{{ section_id }}">
+        Choose Layaway Plan
+      </label>
+
+      <select
+        id="SellingPlanSelect-{{ section_id }}"
+        class="layaway-selector__select"
+        name="selling_plan"
+        form="{{ product_form_id }}"
+        data-selling-plan-select
+        {% unless product.requires_selling_plan %}disabled{% endunless %}
+      >
+        {%- assign first_selected = false -%}
+        {%- for group in product.selling_plan_groups -%}
+          {%- for plan in group.selling_plans -%}
+            <option
+              value="{{ plan.id }}"
+              data-plan-name="{{ plan.name | escape }}"
+              {% unless first_selected %}selected{% assign first_selected = true %}{% endunless %}
+            >
+              {{ plan.name }}
+            </option>
+          {%- endfor -%}
+        {%- endfor -%}
+      </select>
+    </div>
+
+    <script type="application/json" data-layaway-variants-json>
+      {
+        {%- for variant in product.variants -%}
+          "{{ variant.id }}": [
+            {%- for alloc in variant.selling_plan_allocations -%}
+              {
+                "id": "{{ alloc.selling_plan.id }}",
+                "name": {{ alloc.selling_plan.name | json }}
+              }{%- unless forloop.last -%},{%- endunless -%}
+            {%- endfor -%}
+          ]{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      }
+    </script>
+  </div>
+
+  <style>
+    .layaway-selector {
+      margin: 1.25rem 0;
+      padding: 1.25rem;
+      border: 1px solid rgba(var(--color-foreground), 0.16);
+      border-radius: 6px;
+      background: transparent;
+    }
+    .layaway-selector__label {
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+    .layaway-selector__radios {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .layaway-selector__option {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      cursor: pointer;
+    }
+    .layaway-selector__option input[type="radio"] {
+      width: auto;
+      height: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+    .layaway-selector__plan-wrapper {
+      margin-top: 1rem;
+    }
+    .layaway-selector__plan-wrapper[hidden] {
+      display: none !important;
+    }
+    .layaway-selector__plan-label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .layaway-selector__select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.9rem;
+      font-size: 1.4rem;
+      line-height: 1.4;
+      color: rgb(var(--color-foreground));
+      background-color: rgb(var(--color-background));
+      border: 1px solid rgba(var(--color-foreground), 0.45);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .layaway-selector__select:focus {
+      outline: 2px solid rgba(var(--color-foreground), 0.75);
+      outline-offset: 1px;
+    }
+  </style>
+
+  <script>
+    (function () {
+      const container = document.getElementById('LayawaySelector-{{ section_id }}');
+      if (!container) return;
+
+      const formId = container.dataset.productFormId;
+      const requiresPlan = container.dataset.requiresSellingPlan === 'true';
+      const wrapper = container.querySelector('[data-layaway-plan-wrapper]');
+      const select = container.querySelector('[data-selling-plan-select]');
+      const modeInputs = container.querySelectorAll('[data-layaway-mode]');
+      const jsonEl = container.querySelector('[data-layaway-variants-json]');
+      const variantPlansMap = jsonEl ? JSON.parse(jsonEl.textContent) : {};
+
+      function getCurrentVariantId() {
+        const form = document.getElementById(formId);
+        const idInput = form ? form.querySelector('input[name="id"]') : null;
+        return idInput ? String(idInput.value) : '{{ current_variant.id }}';
+      }
+
+      function getCurrentMode() {
+        if (requiresPlan) return 'layaway';
+        const checked = container.querySelector('[data-layaway-mode]:checked');
+        return checked ? checked.value : 'full';
+      }
+
+      function syncSelectState() {
+        const mode = getCurrentMode();
+        const isLayaway = mode === 'layaway';
+        const variantId = getCurrentVariantId();
+        const allowedPlans = variantPlansMap[variantId] || [];
+
+        if (isLayaway && allowedPlans.length > 0) {
+          wrapper.hidden = false;
+          select.disabled = false;
+        } else {
+          wrapper.hidden = true;
+          select.disabled = true;
+        }
+      }
+
+      function updateOptionsForVariant(variantId) {
+        const allowedPlans = variantPlansMap[String(variantId)] || [];
+        const previousValue = select.value;
+
+        select.innerHTML = '';
+
+        allowedPlans.forEach(function (plan) {
+          const opt = document.createElement('option');
+          opt.value = plan.id;
+          opt.textContent = plan.name;
+          if (String(plan.id) === String(previousValue)) {
+            opt.selected = true;
+          }
+          select.appendChild(opt);
+        });
+
+        if (select.options.length > 0 && !select.value) {
+          select.options[0].selected = true;
+        }
+
+        const layawayRadio = container.querySelector('[data-layaway-mode][value="layaway"]');
+        const fullRadio = container.querySelector('[data-layaway-mode][value="full"]');
+        if (layawayRadio) {
+          if (allowedPlans.length === 0) {
+            layawayRadio.disabled = true;
+            if (fullRadio) fullRadio.checked = true;
+          } else {
+            layawayRadio.disabled = false;
+          }
+        }
+
+        syncSelectState();
+      }
+
+      // Ensure "Pay in full" is checked on initial load unless required
+      if (!requiresPlan) {
+        const fullRadio = container.querySelector('[data-layaway-mode][value="full"]');
+        if (fullRadio) fullRadio.checked = true;
+      }
+
+      modeInputs.forEach(function (input) {
+        input.addEventListener('change', syncSelectState);
+      });
+
+      const form = document.getElementById(formId);
+      if (form) {
+        const idInput = form.querySelector('input[name="id"]');
+        if (idInput) {
+          idInput.addEventListener('change', function () {
+            updateOptionsForVariant(idInput.value);
+          });
+
+          const observer = new MutationObserver(function () {
+            updateOptionsForVariant(idInput.value);
+          });
+          observer.observe(idInput, { attributes: true, attributeFilter: ['value'] });
+        }
+      }
+
+      document.addEventListener('change', function (e) {
+        if (e.target && e.target.closest && e.target.closest('variant-selects, variant-radios')) {
+          setTimeout(function () {
+            updateOptionsForVariant(getCurrentVariantId());
+          }, 50);
+        }
+      });
+
+      updateOptionsForVariant(getCurrentVariantId());
+    })();
+  </script>
+{%- endif -%}

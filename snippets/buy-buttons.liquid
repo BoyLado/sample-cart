@@ -56,6 +56,12 @@
           class="product-variant-id"
         >
 
+        {%- render 'layaway-selector',
+          product: product,
+          product_form_id: product_form_id,
+          section_id: section_id
+        -%}
+
         {%- if gift_card_recipient_feature_active -%}
           {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
         {%- endif -%}
@@ -94,7 +100,11 @@
             {%- render 'loading-spinner' -%}
           </button>
           {%- unless gift_card_recipient_feature_active -%}
-            <button type="button" class="tnc-buy-now button button--full-width button--primary">
+            <button
+              type="button"
+              class="tnc-buy-now button button--full-width button--primary"
+              data-layaway-form-id="{{ product_form_id }}"
+            >
               Buy it now
             </button>
           {%- endunless -%}
@@ -130,7 +140,7 @@
       {% endif %}
       data-root-url="{{ routes.root_url }}"
       data-variant-id="{{ product.selected_or_first_available_variant.id }}"
-      data-has-only-default-variant="{{ product.has_only_default_variant }}"
+      data-has-only-default-variant="{{ product.has_only_default-variant }}"
       data-product-page-color-scheme="gradient color-{{ section.settings.color_scheme }}"
     >
       <template>
