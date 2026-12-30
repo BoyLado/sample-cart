@@ -193,11 +193,14 @@
           wrapper.hidden = true;
           select.disabled = true;
         }
+
+        select.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
       function updateOptionsForVariant(variantId) {
         const allowedPlans = variantPlansMap[String(variantId)] || [];
         const previousValue = select.value;
+        let matched = false;
 
         select.innerHTML = '';
 
@@ -207,11 +210,13 @@
           opt.textContent = plan.name;
           if (String(plan.id) === String(previousValue)) {
             opt.selected = true;
+            matched = true;
           }
           select.appendChild(opt);
         });
 
-        if (select.options.length > 0 && !select.value) {
+        if (select.options.length > 0 && !matched) {
+          select.selectedIndex = 0;
           select.options[0].selected = true;
         }
 
@@ -229,7 +234,6 @@
         syncSelectState();
       }
 
-      // Ensure "Pay in full" is checked on initial load unless required
       if (!requiresPlan) {
         const fullRadio = container.querySelector('[data-layaway-mode][value="full"]');
         if (fullRadio) fullRadio.checked = true;
